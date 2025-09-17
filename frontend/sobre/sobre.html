@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MilkMoo - Sobre Nós</title>
+  <link rel="stylesheet" href="../menu.css">
+  <link rel="stylesheet" href="sobre.css">
+</head>
+
+<body>
+  <header>
+    <div class="topo">
+      <h3>🐄 MilkMoo - Sobre Nós</h3>
+      <div class="header-actions">
+        <div class="carrinho-container" onclick="abrirCarrinho()">
+          <span class="carrinho-icon">🛒</span>
+          <span class="carrinho-contador" id="carrinhoContador">0</span>
+        </div>
+        <select id="oUsuario" onchange="handleUserAction(this.value)">
+          <option value="">usuário</option>
+          <option value="sair">Sair</option>
+        </select>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <ul class="nav__menu">
+        <li class="nav__menu-item"><a href="../menu.html">Home</a></li>
+        <li class="nav__menu-item"><a href="#">Cadastros</a>
+          <ul class="nav__submenu">
+            <li class="nav__submenu-item"><a href="http://localhost:3001/pessoa/abrirCrudPessoa">👥 Pessoas</a></li>
+            <li class="nav__submenu-item"><a href="http://localhost:3001/produto/abrirCrudProduto">🥤 Produtos</a></li>
+            <li class="nav__submenu-item"><a href="http://localhost:3001/franquia/abrirCrudFranquia">🏪 Franquias</a></li>
+            <li class="nav__submenu-item"><a href="http://localhost:3001/venda/abrirCrudVenda">💰 Vendas</a></li>
+          </ul>
+        </li>
+        <li class="nav__menu-item"><a href="#">Relatórios</a>
+          <ul class="nav__submenu">
+            <li class="nav__submenu-item"><a href="../relatorios/relatorios.html">📊 Vendas por Franquia</a></li>
+            <li class="nav__submenu-item"><a href="../relatorios/relatorios.html">📈 Produtos Mais Vendidos</a></li>
+            <li class="nav__submenu-item"><a href="../relatorios/relatorios.html">🎯 Performance Mensal</a></li>
+          </ul>
+        </li>
+        <li class="nav__menu-item"><a href="sobre.html">Sobre a MilkMoo</a></li>
+        <li class="nav__menu-item"><a href="../contato/contato.html">Contato</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="sobre-section">
+      <div class="container">
+        <h2>Nossa História 🐄</h2>
+        
+        <div class="historia-content">
+          <div class="historia-texto">
+            <h3>Como Tudo Começou</h3>
+            <p>
+              A MilkMoo nasceu em 2020 da paixão de dois amigos de infância, João Silva e Maria Santos, 
+              que sempre sonharam em criar algo especial no mundo dos milkshakes. Tudo começou na 
+              cozinha da casa da Maria, onde eles experimentavam receitas únicas combinando sabores 
+              tradicionais com ingredientes inovadores.
+            </p>
+            
+            <p>
+              O nome "MilkMoo" surgiu de uma brincadeira entre os fundadores - João sempre fazia o 
+              som "muuu" quando provava um milkshake especialmente delicioso, e Maria sugeriu que 
+              esse seria o nome perfeito para representar a alegria e a qualidade dos seus produtos.
+            </p>
+
+            <h3>Nossa Missão</h3>
+            <p>
+              Desde o início, nossa missão é simples: criar os melhores milkshakes do mundo, 
+              utilizando ingredientes frescos e de alta qualidade, sempre com muito amor e carinho. 
+              Acreditamos que cada milkshake deve ser uma experiência única e inesquecível.
+            </p>
+
+            <h3>Crescimento e Expansão</h3>
+            <p>
+              O que começou como um pequeno negócio familiar rapidamente se tornou um fenômeno local. 
+              Em 2022, abrimos nossa primeira loja física, e devido ao sucesso, decidimos expandir 
+              através do sistema de franquias em 2023. Hoje, a MilkMoo está presente em várias 
+              cidades, sempre mantendo o mesmo padrão de qualidade e sabor que nos tornou famosos.
+            </p>
+
+            <h3>Nossos Valores</h3>
+            <ul>
+              <li><strong>Qualidade:</strong> Utilizamos apenas ingredientes premium</li>
+              <li><strong>Inovação:</strong> Sempre criando novos sabores e experiências</li>
+              <li><strong>Sustentabilidade:</strong> Comprometidos com práticas ambientalmente responsáveis</li>
+              <li><strong>Comunidade:</strong> Apoiamos produtores locais e nossa comunidade</li>
+              <li><strong>Alegria:</strong> Levamos felicidade através dos nossos produtos</li>
+            </ul>
+          </div>
+          
+          <div class="fundadores">
+            <h3>Nossos Fundadores</h3>
+            <div class="fundador">
+              <h4>João Silva - CEO</h4>
+              <p>Especialista em desenvolvimento de produtos e inovação culinária. 
+                 João é responsável pela criação de todas as receitas exclusivas da MilkMoo.</p>
+            </div>
+            
+            <div class="fundador">
+              <h4>Maria Santos - COO</h4>
+              <p>Especialista em operações e gestão de franquias. Maria cuida para que 
+                 todas as lojas MilkMoo mantenham o mesmo padrão de excelência.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 - MilkMoo - O melhor milkshake do muuundo! 🐄</p>
+  </footer>
+
+  <script src="../menu.js"></script>
+</body>
+
+</html>
+

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRUD - Franquia</title>
+    <link rel="stylesheet" href="/franquia/franquia.css">
+    <script src="../auth-check.js"></script>
+</head>
+
+<body>
+    <header>
+        <h1>CRUD Franquia</h1>
+    </header>
+
+    <main>
+        <div class="container">
+            <section class="form-section">
+                <h2>Cadastro de Franquia</h2>
+
+                <form id="franquiaForm">
+                    <div class="form-group">
+                        <label for="nome_franquia">Nome da Franquia:</label>
+                        <input type="text" id="nome_franquia" name="nome_franquia" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="endereco_franquia">Endereço:</label>
+                        <textarea id="endereco_franquia" name="endereco_franquia" placeholder="Digite o endereço completo da franquia"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="telefone_franquia">Telefone:</label>
+                        <input type="tel" id="telefone_franquia" name="telefone_franquia" placeholder="(00) 00000-0000">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email_franquia">Email:</label>
+                        <input type="email" id="email_franquia" name="email_franquia" placeholder="email@exemplo.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="responsavel_franquia">Responsável:</label>
+                        <input type="text" id="responsavel_franquia" name="responsavel_franquia" placeholder="Nome do responsável">
+                    </div>
+
+                    <button type="submit" class="btn-primary">Salvar Franquia</button>
+                    <button type="button" class="btn-cancel" onclick="limparForm()">Limpar</button>
+                </form>
+            </section>
+
+            <section class="table-section">
+                <h2>Lista de Franquias</h2>
+                <div class="table-container">
+                    <table id="franquiasTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nome</th>
+                                <th>Endereço</th>
+                                <th>Telefone</th>
+                                <th>Email</th>
+                                <th>Responsável</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Franquias serão carregadas aqui -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 CRUD Franquia</p>
+    </footer>
+
+    <div id="messageContainer" class="message-container"></div>
+
+    <script src="/franquia/franquia.js" defer></script>
+
+</body>
+
+</html>
+

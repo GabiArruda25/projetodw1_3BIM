@@ -1,4 +1,3 @@
-
 // Configuração da API, IP e porta.
 const API_BASE_URL = 'http://localhost:3001';
 let currentPersonId = null;
@@ -48,7 +47,7 @@ function bloquearCampos(bloquearPrimeiro) {
             // Primeiro elemento - bloqueia se bloquearPrimeiro for true, libera se for false
             input.disabled = bloquearPrimeiro;
         } else {
-            // Demais elementos - faz o oposto do primeiro
+            // Demais elementos - bloqueia se bloquearPrimeiro for false, libera se for true
             input.disabled = !bloquearPrimeiro;
         }
     });
@@ -57,13 +56,13 @@ function bloquearCampos(bloquearPrimeiro) {
 // Função para limpar formulário
 function limparFormulario() {
     form.reset();
-    document.getElementById('mnemonicoProfessor').value = '';
-    document.getElementById('departamentoProfessor').value = '';
-    document.getElementById('checkboxAvaliador').checked = false;    
+    currentPersonId = null;
+    document.getElementById('checkboxFuncionario').checked = false;
+    document.getElementById('checkboxAvaliador').checked = false;
     document.getElementById('checkboxAvaliado').checked = false;
 }
 
-
+// Função para mostrar/ocultar botões
 function mostrarBotoes(btBuscar, btIncluir, btAlterar, btExcluir, btSalvar, btCancelar) {
     btnBuscar.style.display = btBuscar ? 'inline-block' : 'none';
     btnIncluir.style.display = btIncluir ? 'inline-block' : 'none';
@@ -73,77 +72,71 @@ function mostrarBotoes(btBuscar, btIncluir, btAlterar, btExcluir, btSalvar, btCa
     btnCancelar.style.display = btCancelar ? 'inline-block' : 'none';
 }
 
-// Função para formatar data para exibição
+// Função para formatar data
 function formatarData(dataString) {
     if (!dataString) return '';
     const data = new Date(dataString);
     return data.toLocaleDateString('pt-BR');
 }
 
-// Função para converter data para formato ISO
 function converterDataParaISO(dataString) {
     if (!dataString) return null;
     return new Date(dataString).toISOString();
 }
 
-async function funcaoEhProfessor(pessoaId) {
+async function obterFuncionario(pessoaId) {
     try {
-        const response = await fetch(`${API_BASE_URL}/professor/${pessoaId}`);
+        const response = await fetch(`${API_BASE_URL}/funcionario/${pessoaId}`);
 
         if (response.status === 404) {
-            return { ehProfessor: false };
+            return { ehFuncionario: false };
         }
 
         if (response.status === 200) {
-            const professorData = await response.json();
+            const funcionarioData = await response.json();
             return {
-                ehProfessor: true, // CORREÇÃO: era "pessoa_id_pessoa: true"
-                mnemonico: professorData.mnemonico_professor, // CORREÇÃO: usar o nome correto do campo
-                departamento: professorData.departamento_professor // CORREÇÃO: usar o nome correto do campo
+                ehFuncionario: true,
+                mnemonico: funcionarioData.mnemonico_funcionario,
+                departamento: funcionarioData.departamento_funcionario
             };
         }
 
         if (!response.ok) {
             const errorData = await response.json();
             console.error('Erro na requisição:', errorData.error);
-            return { ehProfessor: false };
+            return { ehFuncionario: false };
         }
 
     } catch (error) {
-        console.error('Erro ao verificar se é professor:', error);
-        return { ehProfessor: false };
+        console.error('Erro ao verificar se é funcionário:', error);
+        return { ehFuncionario: false };
     }
 }
 
-
-
 // Função para buscar pessoa por ID
 async function buscarPessoa() {
-    const id = searchId.value.trim();
+    const id = searchId.value;
+
     if (!id) {
-        mostrarMensagem('Digite um ID para buscar', 'warning');
+        mostrarMensagem('Por favor, digite um ID para buscar', 'error');
         return;
     }
 
-    bloquearCampos(false);
-    searchId.focus();
     try {
         const response = await fetch(`${API_BASE_URL}/pessoa/${id}`);
+
+        if (response.status === 404) {
+            mostrarMensagem('Pessoa não encontrada', 'error');
+            limparFormulario();
+            return;
+        }
 
         if (response.ok) {
             const pessoa = await response.json();
             preencherFormulario(pessoa);
-
-            mostrarBotoes(true, false, true, true, false, false);// mostrarBotoes(btBuscar, btIncluir, btAlterar, btExcluir, btSalvar, btCancelar)
-            mostrarMensagem('Pessoa encontrada!', 'success');
-
-        } else if (response.status === 404) {
-            limparFormulario();
-            searchId.value = id;
-            mostrarBotoes(true, true, false, false, false, false); //mostrarBotoes(btBuscar, btIncluir, btAlterar, btExcluir, btSalvar, btCancelar)
-            mostrarMensagem('Pessoa não encontrada. Você pode incluir uma nova pessoa.', 'info');
-            bloquearCampos(false);//bloqueia a pk e libera os demais campos
-            //enviar o foco para o campo de nome
+            mostrarBotoes(false, false, true, true, false, true);
+            bloquearCampos(true);
+            mostrarMensagem('Pessoa encontrada', 'success');
         } else {
             throw new Error('Erro ao buscar pessoa');
         }
@@ -152,28 +145,29 @@ async function buscarPessoa() {
         mostrarMensagem('Erro ao buscar pessoa', 'error');
     }
 
-    // Verifica se a pessoa é professor
-    const oProfessor = await funcaoEhProfessor(id);
+    // Verifica se a pessoa é funcionário
+    const oFuncionario = await obterFuncionario(id);
 
-    if (oProfessor.ehProfessor) {
-        // alert('É professor: ' + oProfessor.ehProfessor + ' - ' + oProfessor.mnemonico + ' - ' + oProfessor.departamento);
-        document.getElementById('checkboxProfessor').checked = true;
-        document.getElementById('mnemonicoProfessor').value = oProfessor.mnemonico;
-        document.getElementById('departamentoProfessor').value = oProfessor.departamento;
+    if (oFuncionario.ehFuncionario) {
+        // alert('É funcionário: ' + oFuncionario.ehFuncionario + ' - ' + oFuncionario.mnemonico + ' - ' + oFuncionario.departamento);
+        document.getElementById('checkboxFuncionario').checked = true;
+        document.getElementById('mnemonicoFuncionario').value = oFuncionario.mnemonico;
+        document.getElementById('departamentoFuncionario').value = oFuncionario.departamento;
     } else {
-        // Não é professor
-        document.getElementById('checkboxProfessor').checked = false;
-        document.getElementById('mnemonicoProfessor').value = '';
-        document.getElementById('departamentoProfessor').value = '';
+        // Não é funcionário
+        document.getElementById('checkboxFuncionario').checked = false;
+        document.getElementById('mnemonicoFuncionario').value = '';
+        document.getElementById('departamentoFuncionario').value = '';
     }
 
     //Verifica se a pessoa é avaliador
     try {
         const responseAvaliador = await fetch(`${API_BASE_URL}/avaliador/${id}`);
-        if (responseAvaliador.status === 200) {
-            document.getElementById('checkboxAvaliador').checked = true;
-        } else {
+
+        if (responseAvaliador.status === 404) {
             document.getElementById('checkboxAvaliador').checked = false;
+        } else if (responseAvaliador.status === 200) {
+            document.getElementById('checkboxAvaliador').checked = true;
         }
     } catch (error) {
         console.error('Erro ao verificar se é avaliador:', error);
@@ -183,10 +177,11 @@ async function buscarPessoa() {
     //Verifica se a pessoa é avaliado
     try {
         const responseAvaliado = await fetch(`${API_BASE_URL}/avaliado/${id}`);
-        if (responseAvaliado.status === 200) {
-            document.getElementById('checkboxAvaliado').checked = true;
-        } else {
+
+        if (responseAvaliado.status === 404) {
             document.getElementById('checkboxAvaliado').checked = false;
+        } else if (responseAvaliado.status === 200) {
+            document.getElementById('checkboxAvaliado').checked = true;
         }
     } catch (error) {
         console.error('Erro ao verificar se é avaliado:', error);
@@ -202,74 +197,69 @@ function preencherFormulario(pessoa) {
     document.getElementById('email_pessoa').value = pessoa.email_pessoa || '';
     document.getElementById('senha_pessoa').value = pessoa.senha_pessoa || '';
     document.getElementById('primeiro_acesso_pessoa').value = pessoa.primeiro_acesso_pessoa ? 'true' : 'false';
-
-    // Formatação da data para input type="date"
-    if (pessoa.data_nascimento) {
-        const data = new Date(pessoa.data_nascimento);
-        const dataFormatada = data.toISOString().split('T')[0];
-        document.getElementById('data_nascimento').value = dataFormatada;
-    } else {
-        document.getElementById('data_nascimento').value = '';
-    }
+    document.getElementById('data_nascimento').value = pessoa.data_nascimento ? pessoa.data_nascimento.split('T')[0] : '';
+    document.getElementById('telefone_pessoa').value = pessoa.telefone_pessoa || '';
+    document.getElementById('cpf_pessoa').value = pessoa.cpf_pessoa || '';
+    document.getElementById('endereco_pessoa').value = pessoa.endereco_pessoa || '';
 }
-
 
 // Função para incluir pessoa
 async function incluirPessoa() {
-
-    mostrarMensagem('Digite os dados!', 'success');
-    currentPersonId = searchId.value;
-    // console.log('Incluir nova pessoa - currentPersonId: ' + currentPersonId);
-    limparFormulario();
-    searchId.value = currentPersonId;
-    bloquearCampos(true);
-
-    mostrarBotoes(false, false, false, false, true, true); // mostrarBotoes(btBuscar, btIncluir, btAlterar, btExcluir, btSalvar, btCancelar)
-    document.getElementById('nome_pessoa').focus();
     operacao = 'incluir';
-    // console.log('fim nova pessoa - currentPersonId: ' + currentPersonId);
+    limparFormulario();
+    mostrarBotoes(false, false, false, false, true, true);
+    bloquearCampos(true);
+    document.getElementById('nome_pessoa').focus();
+    mostrarMensagem('Modo inclusão ativado', 'info');
 }
 
 // Função para alterar pessoa
 async function alterarPessoa() {
-    mostrarMensagem('Digite os dados!', 'success');
-    bloquearCampos(true);
-    mostrarBotoes(false, false, false, false, true, true);// mostrarBotoes(btBuscar, btIncluir, btAlterar, btExcluir, btSalvar, btCancelar)
-    document.getElementById('nome_pessoa').focus();
+    if (!currentPersonId) {
+        mostrarMensagem('Selecione uma pessoa para alterar', 'error');
+        return;
+    }
     operacao = 'alterar';
+    mostrarBotoes(false, false, false, false, true, true);
+    bloquearCampos(true);
+    document.getElementById('nome_pessoa').focus();
+    mostrarMensagem('Modo alteração ativado', 'info');
 }
 
 // Função para excluir pessoa
 async function excluirPessoa() {
-    mostrarMensagem('Excluindo pessoa...', 'info');
-    currentPersonId = searchId.value;
-    //bloquear searchId
-    searchId.disabled = true;
-    bloquearCampos(false); // libera os demais campos
-    mostrarBotoes(false, false, false, false, true, true);// mostrarBotoes(btBuscar, btIncluir, btAlterar, btExcluir, btSalvar, btCancelar)           
+    if (!currentPersonId) {
+        mostrarMensagem('Selecione uma pessoa para excluir', 'error');
+        return;
+    }
     operacao = 'excluir';
+    mostrarBotoes(false, false, false, false, true, true);
+    mostrarMensagem('Confirme a exclusão clicando em Salvar', 'info');
 }
 
+// Função para salvar operação
 async function salvarOperacao() {
-    //console.log('Operação:', operacao + ' - currentPersonId: ' + currentPersonId + ' - searchId: ' + searchId.value);
-
     const formData = new FormData(form);
+    
     const pessoa = {
-        id_pessoa: searchId.value,
+        id_pessoa: currentPersonId,
         nome_pessoa: formData.get('nome_pessoa'),
         email_pessoa: formData.get('email_pessoa'),
         senha_pessoa: formData.get('senha_pessoa'),
         primeiro_acesso_pessoa: formData.get('primeiro_acesso_pessoa') === 'true',
-        data_nascimento: formData.get('data_nascimento') || null
+        data_nascimento: formData.get('data_nascimento') || null,
+        telefone_pessoa: formData.get('telefone_pessoa') || null,
+        cpf_pessoa: formData.get('cpf_pessoa') || null,
+        endereco_pessoa: formData.get('endereco_pessoa') || null
     };
 
-    let professor = null;
-    if (document.getElementById('checkboxProfessor').checked) {
-        professor = {
+    let funcionario = null;
+    if (document.getElementById('checkboxFuncionario').checked) {
+        funcionario = {
             pessoa_id_pessoa: pessoa.id_pessoa,
-            mnemonico_professor: document.getElementById('mnemonicoProfessor').value,
-            departamento_professor: document.getElementById('departamentoProfessor').value
-        }
+            mnemonico_funcionario: document.getElementById('mnemonicoFuncionario').value,
+            departamento_funcionario: document.getElementById('departamentoFuncionario').value
+        };
     }
 
     // é avaliador
@@ -278,25 +268,25 @@ async function salvarOperacao() {
     // é avaliado
     let ehAvaliado = document.getElementById('checkboxAvaliado').checked; //true ou false
 
-    let responseProfessor = null;
+    let responseFuncionario = null;
     let responsePessoa = null;
     try {
         if (operacao === 'incluir') {
-            responseProfessor = await fetch(`${API_BASE_URL}/pessoa`, {
+            responseFuncionario = await fetch(`${API_BASE_URL}/pessoa`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify(pessoa)
             });
-            responsePessoa = responseProfessor;
-            if (document.getElementById('checkboxProfessor').checked) {
-                responseProfessor = await fetch(`${API_BASE_URL}/professor`, {
+            responsePessoa = responseFuncionario;
+            if (document.getElementById('checkboxFuncionario').checked) {
+                responseFuncionario = await fetch(`${API_BASE_URL}/funcionario`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
                     },
-                    body: JSON.stringify(professor)
+                    body: JSON.stringify(funcionario)
                 });
             }
             let responseAvaliador = null;
@@ -328,14 +318,14 @@ async function salvarOperacao() {
             }
 
         } else if (operacao === 'alterar') {
-            responseProfessor = await fetch(`${API_BASE_URL}/pessoa/${currentPersonId}`, {
+            responseFuncionario = await fetch(`${API_BASE_URL}/pessoa/${currentPersonId}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify(pessoa)
             });
-            responsePessoa = responseProfessor;
+            responsePessoa = responseFuncionario;
 
             if (ehAvaliador) {
                 //se DEIXOU de ser avaliador, excluir da tabela avaliador
@@ -405,39 +395,39 @@ async function salvarOperacao() {
             }
 
 
-            if (document.getElementById('checkboxProfessor').checked) {
-                //   console.log('Vai alterar professor: ' + JSON.stringify(professor));
-                const caminhoRota = `${API_BASE_URL}/professor/${currentPersonId}`;
-                //console.log('Caminho da rota para professor: ' + caminhoRota);
-                //obter o professor para ver se existe
-                const respObterProfessor = await fetch(caminhoRota);
-                if (respObterProfessor.status === 404) {
-                    //não existe, incluir       
-                    responseProfessor = await fetch(`${API_BASE_URL}/professor`, {
+            if (document.getElementById('checkboxFuncionario').checked) {
+                //   console.log('Vai alterar funcionário: ' + JSON.stringify(funcionario));
+                const caminhoRota = `${API_BASE_URL}/funcionario/${currentPersonId}`;
+                //console.log('Caminho da rota para funcionário: ' + caminhoRota);
+                //obter o funcionário para ver se existe
+                const respObterFuncionario = await fetch(caminhoRota);
+                if (respObterFuncionario.status === 404) {
+                    //incluir funcionário
+                    responseFuncionario = await fetch(`${API_BASE_URL}/funcionario`, {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json'
                         },
-                        body: JSON.stringify(professor)
+                        body: JSON.stringify(funcionario)
                     });
                 } else {
-                    //já existe, alterar
-                    responseProfessor = await fetch(caminhoRota, {
+                    //alterar funcionário
+                    responseFuncionario = await fetch(caminhoRota, {
                         method: 'PUT',
                         headers: {
                             'Content-Type': 'application/json'
                         },
-                        body: JSON.stringify(professor)
+                        body: JSON.stringify(funcionario)
                     });
                 }
             } else {
-                //se DEIXOU de ser professor, excluir da tabela professor
-                const caminhoRota = `${API_BASE_URL}/professor/${currentPersonId}`;
-                const respObterProfessor = await fetch(caminhoRota);
-                //    console.log('Resposta ao obter professor para exclusão: ' + respObterProfessor.status);
-                if (respObterProfessor.status === 200) {
+                //se DEIXOU de ser funcionário, excluir da tabela funcionário
+                const caminhoRota = `${API_BASE_URL}/funcionario/${currentPersonId}`;
+                const respObterFuncionario = await fetch(caminhoRota);
+                //    console.log('Resposta ao obter funcionário para exclusão: ' + respObterFuncionario.status);
+                if (respObterFuncionario.status === 200) {
                     //existe, pode excluir
-                    responseProfessor = await fetch(caminhoRota, {
+                    responseFuncionario = await fetch(caminhoRota, {
                         method: 'DELETE'
                     });
                 }
@@ -447,7 +437,6 @@ async function salvarOperacao() {
             let responseAvaliador = null;
             const caminhoRotaAvaliador = `${API_BASE_URL}/avaliador/${currentPersonId}`;
             const respObterAvaliador = await fetch(caminhoRotaAvaliador);
-            //console.log('Resposta ao obter avaliador para exclusão: ' + respObterAvaliador.status);
             if (respObterAvaliador.status === 200) {
                 //existe, pode excluir
                 responseAvaliador = await fetch(caminhoRotaAvaliador, {
@@ -455,11 +444,10 @@ async function salvarOperacao() {
                 });
             }
 
-             //se é avaliado, excluir da tabela avaliado primeiro
+            //se é avaliado, excluir da tabela avaliado primeiro
             let responseAvaliado = null;
             const caminhoRotaAvaliado = `${API_BASE_URL}/avaliado/${currentPersonId}`;
             const respObterAvaliado = await fetch(caminhoRotaAvaliado);
-            //console.log('Resposta ao obter avaliado para exclusão: ' + respObterAvaliado.status);
             if (respObterAvaliado.status === 200) {
                 //existe, pode excluir
                 responseAvaliado = await fetch(caminhoRotaAvaliado, {
@@ -467,36 +455,29 @@ async function salvarOperacao() {
                 });
             }
 
-
-            //verificar se é professor, se for, excluir da tabela professor primeiro
-            const caminhoRota = `${API_BASE_URL}/professor/${currentPersonId}`;
-            const respObterProfessor = await fetch(caminhoRota);
-            //    console.log('Resposta ao obter professor para exclusão: ' + respObterProfessor.status);
-            if (respObterProfessor.status === 200) {
+            //verificar se é funcionário, se for, excluir da tabela funcionário primeiro
+            const caminhoRota = `${API_BASE_URL}/funcionario/${currentPersonId}`;
+            const respObterFuncionario = await fetch(caminhoRota);
+            //    console.log('Resposta ao obter funcionário para exclusão: ' + respObterFuncionario.status);
+            if (respObterFuncionario.status === 200) {
                 //existe, pode excluir
-                responseProfessor = await fetch(caminhoRota, {
+                responseFuncionario = await fetch(caminhoRota, {
                     method: 'DELETE'
                 });
             }
-            //agora exclui da tabela pessoa
-            // console.log('Excluindo pessoa com ID:', currentPersonId);
-            responseProfessor = await fetch(`${API_BASE_URL}/pessoa/${currentPersonId}`, {
+
+            responseFuncionario = await fetch(`${API_BASE_URL}/pessoa/${currentPersonId}`, {
                 method: 'DELETE'
             });
-            responsePessoa = responseProfessor;
-            //  console.log('Pessoa excluída' + responseProfessor.status);
+            responsePessoa = responseFuncionario;
+            //  console.log('Pessoa excluída' + responseFuncionario.status);
         }
 
         if (responsePessoa.ok && (operacao === 'incluir' || operacao === 'alterar')) {
-
-            mostrarMensagem('Operação ' + operacao + ' realizada com sucesso!', 'success');
+            mostrarMensagem(`Pessoa ${operacao === 'incluir' ? 'incluída' : 'alterada'} com sucesso!`, 'success');
             limparFormulario();
             carregarPessoas();
-
-        } else if (operacao !== 'excluir') {
-            const error = await responsePessoa.json();
-            mostrarMensagem(error.error || 'Erro ao incluir pessoa', 'error');
-        } else {
+        } else if (responsePessoa.ok && operacao === 'excluir') {
             mostrarMensagem('Pessoa excluída com sucesso!', 'success');
             limparFormulario();
             carregarPessoas();
@@ -550,6 +531,9 @@ function renderizarTabelaPessoas(pessoas) {
                     </td>
                     <td>${pessoa.nome_pessoa}</td>
                     <td>${pessoa.email_pessoa}</td>
+                    <td>${pessoa.telefone_pessoa || ''}</td>
+                    <td>${pessoa.cpf_pessoa || ''}</td>
+                    <td>${pessoa.endereco_pessoa || ''}</td>
                     <td>${pessoa.primeiro_acesso_pessoa ? 'Sim' : 'Não'}</td>
                     <td>${formatarData(pessoa.data_nascimento)}</td>                 
                 `;
@@ -562,3 +546,4 @@ async function selecionarPessoa(id) {
     searchId.value = id;
     await buscarPessoa();
 }
+

@@ -1,37 +1,68 @@
 const express = require('express');
 const app = express();
 const path = require('path');
-
 const cookieParser = require('cookie-parser');
+const multer = require('multer');
+const fs = require('fs');
 
 // Importar a configuração do banco PostgreSQL
-const db = require('./database'); // Ajuste o caminho conforme necessário
+const db = require('./database'); 
 
-// Configurações do servidor - quando em produção, você deve substituir o IP e a porta pelo do seu servidor remoto
-//const HOST = '192.168.1.100'; // Substitua pelo IP do seu servidor remoto
-const HOST = 'localhost'; // Para desenvolvimento local
-const PORT_FIXA = 3001; // Porta fixa
+// Configurações
+const HOST = 'localhost';
+const PORT_FIXA = 3001;
 
-// serve a pasta frontend como arquivos estáticos
-
-// serve a pasta frontend como arquivos estáticos
-
+// Caminho do frontend
 const caminhoFrontend = path.join(__dirname, '../frontend');
 console.log('Caminho frontend:', caminhoFrontend);
 
+// Criar diretório para uploads se não existir
+const uploadsDir = path.join(__dirname, '../uploads');
+if (!fs.existsSync(uploadsDir)) {
+    fs.mkdirSync(uploadsDir, { recursive: true });
+}
+
+// Configuração do multer para upload de imagens
+const storage = multer.diskStorage({
+    destination: function (req, file, cb) {
+        cb(null, uploadsDir);
+    },
+    filename: function (req, file, cb) {
+        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+        const extension = path.extname(file.originalname);
+        cb(null, 'produto-' + uniqueSuffix + extension);
+    }
+});
+
+const upload = multer({ 
+    storage: storage,
+    limits: {
+        fileSize: 5 * 1024 * 1024 // 5MB
+    },
+    fileFilter: function (req, file, cb) {
+        if (file.mimetype.startsWith('image/')) {
+            cb(null, true);
+        } else {
+            cb(new Error('Apenas arquivos de imagem são permitidos!'), false);
+        }
+    }
+});
+
+// Middleware
 app.use(express.static(caminhoFrontend));
-
-
-
+app.use('/uploads', express.static(uploadsDir)); // Servir arquivos de upload
 app.use(cookieParser());
+app.use(express.json());
 
-// Middleware para permitir CORS (Cross-Origin Resource Sharing)
-// Isso é útil se você estiver fazendo requisições de um frontend que está rodando em um domínio diferente
-// ou porta do backend.
-// Em produção, você deve restringir isso para domínios específicos por segurança.
-// Aqui, estamos permitindo qualquer origem, o que é útil para desenvolvimento, mas deve ser ajustado em produção.
+// CORS liberado para dev
 app.use((req, res, next) => {
-  const allowedOrigins = ['http://127.0.0.1:5500','http://localhost:5500', 'http://127.0.0.1:5501', 'http://localhost:3000', 'http://localhost:3001'];
+  const allowedOrigins = [
+    'http://127.0.0.1:5500',
+    'http://localhost:5500',
+    'http://127.0.0.1:5501',
+    'http://localhost:3000',
+    'http://localhost:3001'
+  ];
   const origin = req.headers.origin;
   if (allowedOrigins.includes(origin)) {
     res.header('Access-Control-Allow-Origin', origin);
@@ -41,22 +72,18 @@ app.use((req, res, next) => {
   res.header('Access-Control-Allow-Credentials', 'true');
 
   if (req.method === 'OPTIONS') {
-    return res.sendStatus(200); // <-- responde ao preflight
+    return res.sendStatus(200);
   }
-
   next();
 });
 
-// Middleware para adicionar a instância do banco de dados às requisições
+// Middleware para injetar o DB
 app.use((req, res, next) => {
   req.db = db;
   next();
 });
 
-// Middlewares
-app.use(express.json());
-
-// Middleware de tratamento de erros JSON malformado
+// Tratamento de JSON malformado
 app.use((err, req, res, next) => {
   if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
     return res.status(400).json({
@@ -67,54 +94,36 @@ app.use((err, req, res, next) => {
   next(err);
 });
 
-// só mexa nessa parte
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// Importando as rotas
-const loginRoutes = require('./routes/loginRoutes');
-app.use('/login', loginRoutes);
+//////////////////////////////////////////////////////////////////
+// Importando as rotas Milk Moo
 
-const menuRoutes = require('./routes/menuRoutes');
-app.use('/menu', menuRoutes);
+app.use('/pessoa', require('./routes/pessoaRoutes'));
+app.use('/usuario', require('./routes/usuarioRoutes'));
+app.use('/franquia', require('./routes/franquiaRoutes'));
+app.use('/funcionario', require('./routes/funcionarioFranquiaRoutes'));
+app.use('/produto', require('./routes/produtoRoutes'));
+app.use('/carrinho', require('./routes/carrinhoRoutes'));
+app.use('/venda', require('./routes/vendasRoutes'));
+app.use('/itemvenda', require('./routes/itemVendaRoutes'));
+app.use('/login', require('./routes/loginRoutes'));
+app.use('/menu', require('./routes/menuRoutes'));
+//////////////////////////////////////////////////////////////////
+app.use('/pagamento', require('./routes/pagamentoRoutes'));
+//////////////////////////////////////////////////////////////////
 
-const pessoaRoutes = require('./routes/pessoaRoutes');
-app.use('/pessoa', pessoaRoutes);
-
-const questaoRoutes = require('./routes/questaoRoutes');
-app.use('/questao', questaoRoutes);
-
-const professorRoutes = require('./routes/professorRoutes');
-app.use('/professor', professorRoutes);
-
-const avaliadorRoutes = require('./routes/avaliadorRoutes');
-app.use('/avaliador', avaliadorRoutes);
-
-const avaliadoRoutes = require('./routes/avaliadoRoutes');
-app.use('/avaliado', avaliadoRoutes);
-
-
-const avaliacaoRoutes = require('./routes/avaliacaoRoutes');
-app.use('/avaliacao', avaliacaoRoutes);
-
-const avaliacaoHasQuestaoRoutes = require('./routes/avaliacaoHasQuestaoRoutes');
-app.use('/avaliacaoHasQuestao', avaliacaoHasQuestaoRoutes);
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-// Rota padrão
+// Rota raiz
 app.get('/', (req, res) => {
   res.json({
-    message: 'O server está funcionando - essa é a rota raiz!',
+    message: 'O server está funcionando - rota raiz!',
     database: 'PostgreSQL',
     timestamp: new Date().toISOString()
   });
 });
 
-
-// Rota para testar a conexão com o banco
+// Health check
 app.get('/health', async (req, res) => {
   try {
     const connectionTest = await db.testConnection();
-
     if (connectionTest) {
       res.status(200).json({
         status: 'OK',
@@ -141,10 +150,9 @@ app.get('/health', async (req, res) => {
   }
 });
 
-// Middleware global de tratamento de erros
+// Tratamento global de erros
 app.use((err, req, res, next) => {
   console.error('Erro não tratado:', err);
-
   res.status(500).json({
     error: 'Erro interno do servidor',
     message: process.env.NODE_ENV === 'development' ? err.message : 'Algo deu errado',
@@ -152,7 +160,7 @@ app.use((err, req, res, next) => {
   });
 });
 
-// Middleware para rotas não encontradas (404)
+// Rotas 404
 app.use('*', (req, res) => {
   res.status(404).json({
     error: 'Rota não encontrada',
@@ -161,12 +169,9 @@ app.use('*', (req, res) => {
   });
 });
 
-
-
 // Inicialização do servidor
 const startServer = async () => {
   try {
-    // Testar conexão com o banco antes de iniciar o servidor
     console.log(caminhoFrontend);
     console.log('Testando conexão com PostgreSQL...');
     const connectionTest = await db.testConnection();
@@ -182,21 +187,19 @@ const startServer = async () => {
 
     app.listen(PORT, () => {
       console.log(`🚀 Servidor rodando em http://${HOST}:${PORT}`);
-      console.log(`📊 Health check disponível em http://${HOST}:${PORT}/health`);
-      console.log(`🗄️ Banco de dados: PostgreSQL`);
+      console.log(`📊 Health check: http://${HOST}:${PORT}/health`);
+      console.log(`🗄️ Banco: PostgreSQL`);
       console.log(`🌍 Ambiente: ${process.env.NODE_ENV || 'development'}`);
     });
-
   } catch (error) {
-    console.error('❌ Erro ao iniciar o servidor:', error);
+    console.error('❌ Erro ao iniciar servidor:', error);
     process.exit(1);
   }
 };
 
-// Tratamento de sinais para encerramento graceful
+// Encerramento graceful
 process.on('SIGINT', async () => {
   console.log('\n🔄 Encerrando servidor...');
-
   try {
     await db.pool.end();
     console.log('✅ Conexões com PostgreSQL encerradas');
@@ -209,7 +212,6 @@ process.on('SIGINT', async () => {
 
 process.on('SIGTERM', async () => {
   console.log('\n🔄 SIGTERM recebido, encerrando servidor...');
-
   try {
     await db.pool.end();
     console.log('✅ Conexões com PostgreSQL encerradas');
@@ -220,5 +222,4 @@ process.on('SIGTERM', async () => {
   }
 });
 
-// Iniciar o servidor
 startServer();

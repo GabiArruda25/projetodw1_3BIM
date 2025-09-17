@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="UTF-8">
+  <title>MilkMoo - Sistema de Gestão</title>
+  <link rel="stylesheet" href="menu.css">
+</head>
+
+<body>
+  <header>
+    <div class="topo">
+      <h3>🐄 MilkMoo - Sistema de Gestão</h3>
+      <div class="header-actions">
+        <div class="carrinho-container" onclick="abrirCarrinho()">
+          <span class="carrinho-icon">🛒</span>
+          <span class="carrinho-contador" id="carrinhoContador">0</span>
+        </div>
+        <select id="oUsuario" onchange="handleUserAction(this.value)">
+          <option value="">usuário</option>
+          <option value="sair">Sair</option>
+        </select>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <ul class="nav__menu">
+        <li class="nav__menu-item"><a href="#">Home</a></li>
+        <li class="nav__menu-item"><a href="sobre/sobre.html">Sobre a MilkMoo</a></li>
+        <li class="nav__menu-item"><a href="contato/contato.html">Contato</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section>
+      <div class="welcome-section">
+        <h2>Bem-vindo ao Sistema MilkMoo! 🐄</h2>
+        <p>O melhor milkshake do muuundo agora com gestão completa!</p>
+        <div class="stats-cards">
+          <div class="stat-card" onclick="abrirCardapio()">
+            <h3>🥤 Produtos</h3>
+            <p>Catálogo de milkshakes</p>
+          </div>
+          <div class="stat-card" onclick="abrirCarrinho()">
+            <h3>🛒 Meu Carrinho</h3>
+            <p>Itens selecionados</p>
+          </div>
+          <div class="stat-card" onclick="verPedidos()">
+            <h3>📋 Meus Pedidos</h3>
+            <p>Histórico de compras</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 - MilkMoo - O melhor milkshake do muuundo! 🐄</p>
+  </footer>
+
+  <script src="./menu.js"></script>
+
+</body>
+
+</html>
+

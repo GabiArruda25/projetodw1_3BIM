@@ -2,16 +2,12 @@ const express = require('express');
 const router = express.Router();
 const loginController = require('../controllers/loginController');
 
-// Rotas de autenticação
-router.post('/verificarEmail', loginController.verificarEmail);
-router.post('/verificarSenha', loginController.verificarSenha);
-router.post('/verificaSeUsuarioEstaLogado', loginController.verificaSeUsuarioEstaLogado);
-
-// Rotas 
-router.get('/', loginController.listarPessoas);
-router.post('/', loginController.criarPessoa);
-router.get('/:id', loginController.obterPessoa);
-// router.put('/:id', loginController.atualizarPessoa);
-// router.delete('/:id', loginController.deletarPessoa);
+// Rotas de Login
+router.get('/abrirLogin', loginController.abrirLogin); // abre tela de login
+router.post('/verificarEmail', loginController.verificarEmail); // verifica se email existe
+router.post('/verificarSenha', loginController.verificarSenha); // verifica senha
+router.post('/cadastrar', loginController.cadastrar); // cadastra novo usuário
+router.post('/', loginController.login); // faz autenticação
+router.post('/logout', loginController.logout); // encerra sessão
 
 module.exports = router;

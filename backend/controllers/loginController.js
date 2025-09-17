@@ -1,271 +1,231 @@
-const db = require('../database.js');
-
-exports.verificaSeUsuarioEstaLogado = (req, res) => {
-  console.log('loginController - Acessando rota /verificaSeUsuarioEstaLogado');
-  let nome = req.cookies.usuarioLogado;
-  console.log('Cookie usuarioLogado:', nome);
-  nome = "Berola da silva"; /////////// isso é um teste, apagar depois
-  if (nome) {
-    res.json({ status: 'ok', nome });
-  } else {
-    res.json({ status: 'nao_logado' });
-  }
-}
-
-
-// Funções do controller
-exports.listarPessoas = async (req, res) => {
-  try {
-    const result = await db.query('SELECT * FROM pessoa ORDER BY id_pessoa');
-    res.json(result.rows);
-  } catch (error) {
-    console.error('Erro ao listar pessoas:', error);
-    res.status(500).json({ error: 'Erro interno do servidor' });
-  }
-};
+const { query } = require('../database');
+const path = require('path');
+const fs = require('fs');
 
 exports.verificarEmail = async (req, res) => {
-  const { email } = req.body;
-
-  const sql = 'SELECT nome_pessoa FROM pessoa WHERE email_pessoa = $1'; // Postgres usa $1, $2...
-
-  console.log('rota verificarEmail:', sql, email);
-
   try {
-    const result = await db.query(sql, [email]); // igual listarPessoas
+    const { email } = req.body;
+    if (!email) return res.status(400).json({ error: 'Email é obrigatório' });
 
+    const result = await query('SELECT nome_usuario FROM usuario WHERE email_usuario = $1', [email]);
+    
     if (result.rows.length > 0) {
-      return res.json({ status: 'existe', nome: result.rows[0].nome_pessoa });
-    }
-
-    res.json({ status: 'nao_encontrado' });
-  } catch (err) {
-    console.error('Erro em verificarEmail:', err);
-    res.status(500).json({ status: 'erro', mensagem: err.message });
-  }
-};
-
-
-// Verificar senha
-exports.verificarSenha = async (req, res) => {
-  const { email, senha } = req.body;
-
-  const sqlPessoa = `
-    SELECT id_pessoa, nome_pessoa 
-    FROM pessoa 
-    WHERE email_pessoa = $1 AND senha_pessoa = $2
-  `;
-  const sqlProfessor = `
-    SELECT mnemonico_professor 
-    FROM professor 
-    WHERE pessoa_id_pessoa = $1
-  `;
-
-  console.log('Rota verificarSenha:', sqlPessoa, email, senha);
-
-  try {
-    // 1. Verifica se existe pessoa com email/senha
-    const resultPessoa = await db.query(sqlPessoa, [email, senha]);
-
-    if (resultPessoa.rows.length === 0) {
-      return res.json({ status: 'senha_incorreta' });
-    }
-
-    const { id_pessoa, nome_pessoa } = resultPessoa.rows[0];
-    console.log('Usuário encontrado:', resultPessoa.rows[0]);
-
-    // 2. Verifica se é professor
-    const resultProfessor = await db.query(sqlProfessor, [id_pessoa]);
-
-    const mnemonicoProfessor = resultProfessor.rows.length > 0
-      ? resultProfessor.rows[0].mnemonico_professor
-      : null;
-
-    if (mnemonicoProfessor) {
-      console.log('Usuário é professor, mnemonico:', mnemonicoProfessor);
+      res.json({ 
+        status: 'existe', 
+        nome: result.rows[0].nome_usuario 
+      });
     } else {
-      console.log('Usuário não é professor');
+      res.json({ status: 'nao_existe' });
     }
+  } catch (error) {
+    console.error('Erro ao verificar email:', error);
+    res.status(500).json({ error: 'Erro interno do servidor' });
+  }
+};
 
-    // 3. Define cookie
+exports.verificarSenha = async (req, res) => {
+  try {
+    const { email, senha } = req.body;
+    if (!email || !senha) return res.status(400).json({ error: 'Email e senha são obrigatórios' });
 
-    res.cookie('usuarioLogado', nome_pessoa, {
-      sameSite: 'None',
-      secure: true,
-      httpOnly: true,
-      path: '/',
-      maxAge: 24 * 60 * 60 * 1000, // 1 dia
-    });
+    const result = await query('SELECT * FROM usuario WHERE email_usuario = $1 AND senha_usuario = $2', [email, senha]);
+    
+    if (result.rows.length > 0) {
+      const usuario = result.rows[0];
+      // Salvar informações do usuário na sessão/cookie
+      res.cookie('usuarioId', usuario.id_usuario, { httpOnly: true });
+      res.cookie('usuarioNome', usuario.nome_usuario, { httpOnly: false });
+      res.cookie('usuarioTipo', usuario.tipo_usuario, { httpOnly: false });
+      
+      res.json({ 
+        status: 'ok', 
+        usuario: {
+          id: usuario.id_usuario,
+          nome: usuario.nome_usuario,
+          email: usuario.email_usuario,
+          tipo: usuario.tipo_usuario
+        }
+      });
+    } else {
+      res.json({ status: 'senha_incorreta' });
+    }
+  } catch (error) {
+    console.error('Erro ao verificar senha:', error);
+    res.status(500).json({ error: 'Erro interno do servidor' });
+  }
+};
 
-    console.log("Cookie 'usuarioLogado' definido com sucesso");
+exports.login = async (req, res) => {
+  try {
+    const { email, senha } = req.body;
+    if (!email || !senha) return res.status(400).json({ error: 'Email e senha são obrigatórios' });
 
-    // 4. Retorna dados para o frontend (login.html)
-    return res.json({
-      status: 'ok',
-      nome: nome_pessoa,
-      mnemonicoProfessor,
-    });
+    const result = await query('SELECT * FROM usuario WHERE email_usuario=$1', [email]);
+    if (result.rows.length === 0 || result.rows[0].senha_usuario !== senha)
+      return res.status(401).json({ error: 'Email ou senha incorretos' });
 
-  } catch (err) {
-    console.error('Erro ao verificar senha:', err);
-    return res.status(500).json({ status: 'erro', mensagem: err.message });
+    res.json({ message: 'Login realizado com sucesso', usuario: result.rows[0] });
+  } catch (error) {
+    console.error('Erro no login:', error);
+    res.status(500).json({ error: 'Erro interno do servidor' });
   }
 }
 
-
-// Logout
-exports.logout = (req, res) => {
-  res.clearCookie('usuarioLogado', {
-    sameSite: 'None',
-    secure: true,
-    httpOnly: true,
-    path: '/',
-  });
-  console.log("Cookie 'usuarioLogado' removido com sucesso");
-  res.json({ status: 'deslogado' });
+exports.abrirLogin = async (req, res) => {
+  try {
+    // Caminho correto para o arquivo HTML de login
+    const caminhoLogin = path.join(__dirname, '../frontend/login/login.html');
+    
+    // Verificar se o arquivo existe
+    if (!fs.existsSync(caminhoLogin)) {
+      console.error('Arquivo de login não encontrado:', caminhoLogin);
+      
+      // Tentar caminho alternativo (para desenvolvimento)
+      const caminhoAlternativo = path.join(__dirname, '../../frontend/login/login.html');
+      if (fs.existsSync(caminhoAlternativo)) {
+        console.log('Usando caminho alternativo:', caminhoAlternativo);
+        return res.sendFile(caminhoAlternativo);
+      }
+      
+      return res.status(404).json({ 
+        error: 'Arquivo de login não encontrado',
+        detalhes: `Procurando em: ${caminhoLogin}`
+      });
+    }
+    
+    res.sendFile(caminhoLogin);
+  } catch (error) {
+    console.error('Erro ao abrir login:', error);
+    res.status(500).json({ 
+      error: 'Erro interno do servidor',
+      message: error.message 
+    });
+  }
 }
 
-
-exports.criarPessoa = async (req, res) => {
-  //  console.log('Criando pessoa com dados:', req.body);
+exports.abrirCadastro = async (req, res) => {
   try {
-    const { id_pessoa, nome_pessoa, email_pessoa, senha_pessoa, primeiro_acesso_pessoa = true, data_nascimento } = req.body;
-
-    // Validação básica
-    if (!nome_pessoa || !email_pessoa || !senha_pessoa) {
-      return res.status(400).json({
-        error: 'Nome, email e senha são obrigatórios'
+    // Caminho para o arquivo HTML de cadastro
+    const caminhoCadastro = path.join(__dirname, '../frontend/cadastro/cadastro.html');
+    
+    // Verificar se o arquivo existe
+    if (!fs.existsSync(caminhoCadastro)) {
+      console.error('Arquivo de cadastro não encontrado:', caminhoCadastro);
+      
+      // Tentar caminho alternativo
+      const caminhoAlternativo = path.join(__dirname, '../../frontend/cadastro/cadastro.html');
+      if (fs.existsSync(caminhoAlternativo)) {
+        console.log('Usando caminho alternativo:', caminhoAlternativo);
+        return res.sendFile(caminhoAlternativo);
+      }
+      
+      return res.status(404).json({ 
+        error: 'Arquivo de cadastro não encontrado',
+        detalhes: `Procurando em: ${caminhoCadastro}`
       });
     }
+    
+    res.sendFile(caminhoCadastro);
+  } catch (error) {
+    console.error('Erro ao abrir cadastro:', error);
+    res.status(500).json({ 
+      error: 'Erro interno do servidor',
+      message: error.message 
+    });
+  }
+}
 
-    // Validação de email básica
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email_pessoa)) {
-      return res.status(400).json({
-        error: 'Formato de email inválido'
-      });
+exports.cadastrar = async (req, res) => {
+  try {
+    const { nome, email, senha } = req.body;
+    if (!nome || !email || !senha) {
+      return res.status(400).json({ error: 'Nome, email e senha são obrigatórios' });
     }
 
-    const result = await db.query(
-      'INSERT INTO pessoa (id_pessoa, nome_pessoa, email_pessoa, senha_pessoa, primeiro_acesso_pessoa, data_nascimento) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *',
-      [id_pessoa, nome_pessoa, email_pessoa, senha_pessoa, primeiro_acesso_pessoa, data_nascimento]
+    // Verificar se o email já existe
+    const emailExiste = await query('SELECT id_usuario FROM usuario WHERE email_usuario = $1', [email]);
+    if (emailExiste.rows.length > 0) {
+      return res.status(400).json({ error: 'Este email já está cadastrado' });
+    }
+
+    // Inserir novo usuário
+    const result = await query(
+      'INSERT INTO usuario (nome_usuario, email_usuario, senha_usuario) VALUES ($1, $2, $3) RETURNING id_usuario, nome_usuario, email_usuario',
+      [nome, email, senha]
     );
 
-    res.status(201).json(result.rows[0]);
+    res.status(201).json({ 
+      message: 'Usuário cadastrado com sucesso',
+      usuario: result.rows[0]
+    });
   } catch (error) {
-    console.error('Erro ao criar pessoa:', error);
-
-    // Verifica se é erro de email duplicado (constraint unique violation)
-    if (error.code === '23505' && error.constraint === 'pessoa_email_pessoa_key') {
-      return res.status(400).json({
-        error: 'Email já está em uso'
-      });
-    }
-
-    // Verifica se é erro de violação de constraint NOT NULL
-    if (error.code === '23502') {
-      return res.status(400).json({
-        error: 'Dados obrigatórios não fornecidos'
-      });
-    }
-
-    res.status(500).json({ error: 'Erro interno do servidor' });
+    console.error('Erro ao cadastrar usuário:', error);
+    res.status(500).json({ 
+      error: 'Erro interno do servidor',
+      message: error.message 
+    });
   }
 };
 
-exports.obterPessoa = async (req, res) => {
+exports.logout = async (req, res) => {
   try {
-    const id = parseInt(req.params.id);
+    // Limpar cookies
+    res.clearCookie('usuarioId');
+    res.clearCookie('usuarioNome');
+    res.clearCookie('usuarioTipo');
+    res.json({ message: 'Logout realizado com sucesso' });
+  } catch (error) {
+    console.error('Erro no logout:', error);
+    res.status(500).json({ 
+      error: 'Erro interno do servidor',
+      message: error.message 
+    });
+  }
+}
 
-    if (isNaN(id)) {
-      return res.status(400).json({ error: 'loginController-obterPessoa - ID deve ser um número válido' });
+// Nova função para verificar autenticação
+exports.verificarAutenticacao = async (req, res) => {
+  try {
+    const usuarioId = req.cookies.usuarioId;
+    const usuarioNome = req.cookies.usuarioNome;
+    const usuarioTipo = req.cookies.usuarioTipo;
+
+    if (!usuarioId) {
+      return res.status(401).json({ 
+        autenticado: false,
+        error: 'Usuário não autenticado' 
+      });
     }
 
-    const result = await db.query(
-      'SELECT * FROM pessoa WHERE id_pessoa = $1',
-      [id]
-    );
-
+    // Verificar se o usuário ainda existe no banco
+    const result = await query('SELECT id_usuario, nome_usuario, email_usuario, tipo_usuario FROM usuario WHERE id_usuario = $1', [usuarioId]);
+    
     if (result.rows.length === 0) {
-      return res.status(404).json({ error: 'Pessoa não encontrada' });
-    }
-
-    res.json(result.rows[0]);
-  } catch (error) {
-    console.error('Erro ao obter pessoa:', error);
-    res.status(500).json({ error: 'Erro interno do servidor' });
-  }
-};
-
-
-// Função adicional para buscar pessoa por email
-exports.obterPessoaPorEmail = async (req, res) => {
-  try {
-    const { email } = req.params;
-
-    if (!email) {
-      return res.status(400).json({ error: 'Email é obrigatório' });
-    }
-
-    const result = await db.query(
-      'SELECT * FROM pessoa WHERE email_pessoa = $1',
-      [email]
-    );
-
-    if (result.rows.length === 0) {
-      return res.status(404).json({ error: 'Pessoa não encontrada' });
-    }
-
-    res.json(result.rows[0]);
-  } catch (error) {
-    console.error('Erro ao obter pessoa por email:', error);
-    res.status(500).json({ error: 'Erro interno do servidor' });
-  }
-};
-
-// Função para atualizar apenas a senha
-exports.atualizarSenha = async (req, res) => {
-  try {
-    const id = parseInt(req.params.id);
-    const { senha_atual, nova_senha } = req.body;
-
-    if (isNaN(id)) {
-      return res.status(400).json({ error: 'ID deve ser um número válido' });
-    }
-
-    if (!senha_atual || !nova_senha) {
-      return res.status(400).json({
-        error: 'Senha atual e nova senha são obrigatórias'
+      // Limpar cookies se usuário não existe mais
+      res.clearCookie('usuarioId');
+      res.clearCookie('usuarioNome');
+      res.clearCookie('usuarioTipo');
+      
+      return res.status(401).json({ 
+        autenticado: false,
+        error: 'Usuário não encontrado' 
       });
     }
 
-    // Verifica se a pessoa existe e a senha atual está correta
-    const personResult = await db.query(
-      'SELECT * FROM pessoa WHERE id_pessoa = $1',
-      [id]
-    );
-
-    if (personResult.rows.length === 0) {
-      return res.status(404).json({ error: 'Pessoa não encontrada' });
-    }
-
-    const person = personResult.rows[0];
-
-    // Verificação básica da senha atual (em produção, use hash)
-    if (person.senha_pessoa !== senha_atual) {
-      return res.status(400).json({ error: 'Senha atual incorreta' });
-    }
-
-    // Atualiza apenas a senha
-    const updateResult = await db.query(
-      'UPDATE pessoa SET senha_pessoa = $1 WHERE id_pessoa = $2 RETURNING id_pessoa, nome_pessoa, email_pessoa, primeiro_acesso_pessoa, data_nascimento',
-      [nova_senha, id]
-    );
-
-    res.json(updateResult.rows[0]);
+    res.json({
+      autenticado: true,
+      usuario: {
+        id: result.rows[0].id_usuario,
+        nome: result.rows[0].nome_usuario,
+        email: result.rows[0].email_usuario,
+        tipo: result.rows[0].tipo_usuario
+      }
+    });
   } catch (error) {
-    console.error('Erro ao atualizar senha:', error);
-    res.status(500).json({ error: 'Erro interno do servidor' });
+    console.error('Erro ao verificar autenticação:', error);
+    res.status(500).json({ 
+      error: 'Erro interno do servidor',
+      message: error.message 
+    });
   }
-};
-
+}

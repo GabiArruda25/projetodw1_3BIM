@@ -3,19 +3,25 @@
 
 <head>
   <meta charset="UTF-8">
-  <title>Menu Principal</title>
+  <title>MilkMoo - Sistema de Gestão</title>
   <link rel="stylesheet" href="menu.css">
 </head>
 
 <body>
   <header>
     <div class="topo">
-      <h3>Menu Principal</h3>
-      <select id="oUsuario" onchange="handleUserAction(this.value)">
-        <option value="">usuario</option>
-        <option value="gerenciar-conta">Gerenciar Conta</option>
-        <option value="sair">Sair</option>
-      </select>
+      <h3>🐄 MilkMoo - Sistema de Gestão</h3>
+      <div class="header-actions">
+        <div class="carrinho-container" onclick="abrirCarrinho()">
+          <span class="carrinho-icon">🛒</span>
+          <span class="carrinho-contador" id="carrinhoContador">0</span>
+        </div>
+        <select id="oUsuario" onchange="handleUserAction(this.value)">
+          <option value="">usuário</option>
+
+          <option value="sair">Sair</option>
+        </select>
+      </div>
     </div>
 
     <nav class="nav">
@@ -24,41 +30,55 @@
 
         <li class="nav__menu-item">
           <a href="#">Cadastros</a>
-          <ul class="nav__submenu">
-            <li class="nav__submenu-item"><a href="http://localhost:3001/pessoa/abrirCrudPessoa">Pessoa</a></li>
-            <li class="nav__submenu-item"><a href="http://localhost:3001/questao/abrirCrudQuestao">Questão</a></li>
-            <li class="nav__submenu-item"><a href="http://localhost:3001/avaliacao/abrirCrudAvaliacao">Avaliação</a></li>          
-            <li class="nav__submenu-item"><a href="http://localhost:3001/avaliacaoHasQuestao/abrirCrudAvaliacaoHasQuestao">Avaliações e questões</a></li>          
-            
+          <ul class="nav__submenu" id="menuCadastros">
+            <li class="nav__submenu-item"><a href="/pessoa/abrirCrudPessoa">👥 Pessoas</a></li>
+            <li class="nav__submenu-item"><a href="/produto/abrirCrudProduto">🥤 Produtos</a></li>
+            <li class="nav__submenu-item"><a href="/franquia/abrirCrudFranquia">🏪 Franquias</a></li>          
+            <li class="nav__submenu-item"><a href="/venda/abrirCrudVenda">💰 Vendas</a></li>          
           </ul>
         </li>
 
-        <li class="nav__menu-item">
-          <a href="#">About</a>
+        <li class="nav__menu-item admin-only">
+          <a href="#">Relatórios</a>
           <ul class="nav__submenu">
-            <li class="nav__submenu-item"><a href="#">Our Company</a></li>
-            <li class="nav__submenu-item"><a href="#">Our Team</a></li>
-            <li class="nav__submenu-item"><a href="#">Our Reach</a></li>
+            <li class="nav__submenu-item"><a href="/relatorios/relatorios.html">📊 Vendas por Franquia</a></li>
+            <li class="nav__submenu-item"><a href="/relatorios/relatorios.html">📈 Produtos Mais Vendidos</a></li>
+            <li class="nav__submenu-item"><a href="/relatorios/relatorios.html">🎯 Performance Mensal</a></li>
           </ul>
         </li>
 
-        <li class="nav__menu-item"><a href="#">Blog</a></li>
-        <li class="nav__menu-item"><a href="#">Contact</a></li>
+        <li class="nav__menu-item"><a href="sobre/sobre.html">Sobre a MilkMoo</a></li>
+        <li class="nav__menu-item"><a href="contato/contato.html">Contato</a></li>
 
       </ul>
     </nav>
   </header>
 
   <main>
-
     <section>
-      <p>section main....</p>
+      <div class="welcome-section">
+        <h2>Bem-vindo ao Sistema MilkMoo! 🐄</h2>
+        <p>O melhor milkshake do muuundo agora com gestão completa!</p>
+        <div class="stats-cards">
+          <div class="stat-card" onclick="abrirFranquias()" id="cardFranquias">
+            <h3>🏪 Franquias</h3>
+            <p>Gerencie suas lojas</p>
+          </div>
+          <div class="stat-card" onclick="abrirCardapio()">
+            <h3>🥤 Produtos</h3>
+            <p>Catálogo de milkshakes</p>
+          </div>
+          <div class="stat-card" onclick="abrirVendas()" id="cardVendas">
+            <h3>💰 Vendas</h3>
+            <p>Controle financeiro</p>
+          </div>
+        </div>
+      </div>
     </section>
-
   </main>
 
   <footer>
-    <p>&copy; 2025 - Meu Site</p>
+    <p>&copy; 2025 - MilkMoo - O melhor milkshake do muuundo! 🐄</p>
   </footer>
 
   <script src="./menu.js"></script>

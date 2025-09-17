@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MilkMoo - Cardápio</title>
+  <link rel="stylesheet" href="../menu.css">
+  <link rel="stylesheet" href="cardapio.css">
+</head>
+
+<body>
+  <header>
+    <div class="topo">
+      <h3>🐄 MilkMoo - Cardápio</h3>
+      <div class="header-actions">
+        <div class="carrinho-container" onclick="abrirCarrinho()">
+          <span class="carrinho-icon">🛒</span>
+          <span class="carrinho-contador" id="carrinhoContador">0</span>
+        </div>
+        <select id="oUsuario" onchange="handleUserAction(this.value)">
+          <option value="">usuário</option>
+          <option value="gerenciar-conta">Gerenciar Conta</option>
+          <option value="sair">Sair</option>
+        </select>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <ul class="nav__menu">
+        <li class="nav__menu-item"><a href="../menu.html">Home</a></li>
+        <li class="nav__menu-item"><a href="#">Cadastros</a>
+          <ul class="nav__submenu">
+            <li class="nav__submenu-item"><a href="http://localhost:3001/pessoa/abrirCrudPessoa">👥 Pessoas</a></li>
+            <li class="nav__submenu-item"><a href="http://localhost:3001/produto/abrirCrudProduto">🥤 Produtos</a></li>
+            <li class="nav__submenu-item"><a href="http://localhost:3001/franquia/abrirCrudFranquia">🏪 Franquias</a></li>
+            <li class="nav__submenu-item"><a href="http://localhost:3001/venda/abrirCrudVenda">💰 Vendas</a></li>
+          </ul>
+        </li>
+        <li class="nav__menu-item"><a href="#">Relatórios</a>
+          <ul class="nav__submenu">
+            <li class="nav__submenu-item"><a href="../relatorios/relatorios.html">📊 Vendas por Franquia</a></li>
+            <li class="nav__submenu-item"><a href="../relatorios/relatorios.html">📈 Produtos Mais Vendidos</a></li>
+            <li class="nav__submenu-item"><a href="../relatorios/relatorios.html">🎯 Performance Mensal</a></li>
+          </ul>
+        </li>
+        <li class="nav__menu-item"><a href="../sobre/sobre.html">Sobre a MilkMoo</a></li>
+        <li class="nav__menu-item"><a href="../contato/contato.html">Contato</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="cardapio-section">
+      <h2>Nosso Cardápio de Milkshakes! 🍦</h2>
+      <div id="lista-produtos" class="lista-produtos">
+        <!-- Produtos serão carregados aqui pelo JavaScript -->
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 - MilkMoo - O melhor milkshake do muuundo! 🐄</p>
+  </footer>
+
+  <script src="../menu.js"></script>
+  <script src="cardapio.js"></script>
+</body>
+
+</html>
+

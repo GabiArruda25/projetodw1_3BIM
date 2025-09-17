@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MilkMoo - Contato</title>
+  <link rel="stylesheet" href="../menu.css">
+  <link rel="stylesheet" href="contato.css">
+</head>
+
+<body>
+  <header>
+    <div class="topo">
+      <h3>🐄 MilkMoo - Contato</h3>
+      <div class="header-actions">
+        <div class="carrinho-container" onclick="abrirCarrinho()">
+          <span class="carrinho-icon">🛒</span>
+          <span class="carrinho-contador" id="carrinhoContador">0</span>
+        </div>
+        <select id="oUsuario" onchange="handleUserAction(this.value)">
+          <option value="">usuário</option>
+          <option value="sair">Sair</option>
+        </select>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <ul class="nav__menu">
+        <li class="nav__menu-item"><a href="../menu.html">Home</a></li>
+        <li class="nav__menu-item"><a href="#">Cadastros</a>
+          <ul class="nav__submenu">
+            <li class="nav__submenu-item"><a href="http://localhost:3001/pessoa/abrirCrudPessoa">👥 Pessoas</a></li>
+            <li class="nav__submenu-item"><a href="http://localhost:3001/produto/abrirCrudProduto">🥤 Produtos</a></li>
+            <li class="nav__submenu-item"><a href="http://localhost:3001/franquia/abrirCrudFranquia">🏪 Franquias</a></li>
+            <li class="nav__submenu-item"><a href="http://localhost:3001/venda/abrirCrudVenda">💰 Vendas</a></li>
+          </ul>
+        </li>
+        <li class="nav__menu-item"><a href="#">Relatórios</a>
+          <ul class="nav__submenu">
+            <li class="nav__submenu-item"><a href="../relatorios/relatorios.html">📊 Vendas por Franquia</a></li>
+            <li class="nav__submenu-item"><a href="../relatorios/relatorios.html">📈 Produtos Mais Vendidos</a></li>
+            <li class="nav__submenu-item"><a href="../relatorios/relatorios.html">🎯 Performance Mensal</a></li>
+          </ul>
+        </li>
+        <li class="nav__menu-item"><a href="../sobre/sobre.html">Sobre a MilkMoo</a></li>
+        <li class="nav__menu-item"><a href="contato.html">Contato</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="contato-section">
+      <div class="container">
+        <h2>Entre em Contato Conosco! 📞</h2>
+        
+        <div class="contato-content">
+          <div class="contato-info">
+            <h3>Informações de Contato</h3>
+            
+            <div class="info-item">
+              <h4>📍 Endereço Principal</h4>
+              <p>Rua dos Milkshakes, 123<br>
+                 Bairro Cremoso<br>
+                 São Paulo - SP<br>
+                 CEP: 01234-567</p>
+            </div>
+
+            <div class="info-item">
+              <h4>📞 Telefones</h4>
+              <p><strong>Central de Atendimento:</strong> (11) 9999-8888</p>
+              <p><strong>WhatsApp:</strong> (11) 9999-7777</p>
+              <p><strong>SAC:</strong> 0800 MILKMOO (0800 645-5666)</p>
+            </div>
+
+            <div class="info-item">
+              <h4>📧 E-mails</h4>
+              <p><strong>Geral:</strong> contato@milkmoo.com.br</p>
+              <p><strong>Franquias:</strong> franquias@milkmoo.com.br</p>
+              <p><strong>Suporte:</strong> suporte@milkmoo.com.br</p>
+              <p><strong>Parcerias:</strong> parcerias@milkmoo.com.br</p>
+            </div>
+
+            <div class="info-item">
+              <h4>🕒 Horário de Funcionamento</h4>
+              <p><strong>Segunda a Sexta:</strong> 8h às 18h</p>
+              <p><strong>Sábado:</strong> 9h às 15h</p>
+              <p><strong>Domingo:</strong> Fechado</p>
+            </div>
+
+            <div class="info-item">
+              <h4>🌐 Redes Sociais</h4>
+              <p><strong>Instagram:</strong> @milkmoo_oficial</p>
+              <p><strong>Facebook:</strong> /MilkMooOficial</p>
+              <p><strong>TikTok:</strong> @milkmoo</p>
+              <p><strong>YouTube:</strong> MilkMoo Brasil</p>
+            </div>
+          </div>
+          
+          <div class="contato-form">
+            <h3>Envie sua Mensagem</h3>
+            <form id="contatoForm">
+              <div class="form-group">
+                <label for="nome">Nome Completo:</label>
+                <input type="text" id="nome" name="nome" required>
+              </div>
+
+              <div class="form-group">
+                <label for="email">E-mail:</label>
+                <input type="email" id="email" name="email" required>
+              </div>
+
+              <div class="form-group">
+                <label for="telefone">Telefone:</label>
+                <input type="tel" id="telefone" name="telefone">
+              </div>
+
+              <div class="form-group">
+                <label for="assunto">Assunto:</label>
+                <select id="assunto" name="assunto" required>
+                  <option value="">Selecione um assunto</option>
+                  <option value="duvidas">Dúvidas Gerais</option>
+                  <option value="franquias">Informações sobre Franquias</option>
+                  <option value="suporte">Suporte Técnico</option>
+                  <option value="sugestoes">Sugestões</option>
+                  <option value="reclamacoes">Reclamações</option>
+                  <option value="parcerias">Parcerias</option>
+                  <option value="outros">Outros</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="mensagem">Mensagem:</label>
+                <textarea id="mensagem" name="mensagem" rows="5" required 
+                          placeholder="Digite sua mensagem aqui..."></textarea>
+              </div>
+
+              <button type="submit" class="btn-enviar">Enviar Mensagem</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 - MilkMoo - O melhor milkshake do muuundo! 🐄</p>
+  </footer>
+
+  <script src="../menu.js"></script>
+  <script src="contato.js"></script>
+</body>
+
+</html>
+

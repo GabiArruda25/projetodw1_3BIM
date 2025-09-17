@@ -1,50 +1,40 @@
 const { Pool } = require('pg');
 
-// Configuração da conexão com o banco de dados PostgreSQL
+// Configuração da conexão com o banco PostgreSQL
 const dbConfig = {
-  host: 'localhost',
-  port: 5432, // Porta padrão do PostgreSQL
-   user: 'radames', // Usuário padrão do PostgreSQL (ajuste conforme necessário)
-   password: 'Lageado001.',
-  
-  //user: 'postgres', // Usuário padrão do PostgreSQL (ajuste conforme necessário)
-  //password: 'postgres',
+        host: 'localhost',
+  port: process.env.PG_PORT ? parseInt(process.env.PG_PORT) : 5432,
+  user: process.env.PG_USER || 'postgres',
+          password: 'Lageado001.',
+  database: process.env.PG_DATABASE || 'milkmoo',
+  ssl: process.env.PG_SSL === 'true' ? { rejectUnauthorized: false } : false,
+  // auth_method: 'scram-sha-256', // Esta opção não é diretamente suportada pelo node-postgres para forçar o método de autenticação
 
-  database: 'avap',
-  // Configurações específicas do PostgreSQL
-  ssl: false, // Defina como true se usar SSL
-  idleTimeoutMillis: 30000, // Timeout para conexões ociosas
-  connectionTimeoutMillis: 2000, // Timeout para estabelecer conexão
+  idleTimeoutMillis: 10000,       // tempo máximo que uma conexão pode ficar ociosa
+  connectionTimeoutMillis: 2000,  // timeout para obter conexão do pool
 };
 
-const schema = 'public'; // Defina o schema padrão
+const schema = process.env.PG_SCHEMA || 'public';
 
-
-// Pool de conexões para melhor performance
+// Pool de conexões
 const pool = new Pool({
   ...dbConfig,
-  max: 10, // Máximo de conexões no pool (equivalente ao connectionLimit do MySQL)
-  min: 0,  // Mínimo de conexões no pool
-  idle: 10000, // Tempo em ms antes de fechar uma conexão ociosa
-  acquire: 30000, // Tempo máximo em ms para tentar obter uma conexão
-  evict: 1000 // Intervalo em ms para verificar conexões que devem ser removidas
+  max: 10,
+  min: 0,
 });
 
-// Tratamento de erros do pool
+// Listener de erros inesperados
 pool.on('error', (err) => {
   console.error('Erro inesperado no pool de conexões:', err);
   process.exit(-1);
 });
 
-// Função para testar a conexão
+// Testa a conexão com o banco
 const testConnection = async () => {
   try {
     const client = await pool.connect();
     console.log('Conectado ao PostgreSQL com sucesso!');
-
-    // Definir o search_path para o schema peer
-    await client.query('SET search_path TO ' + schema);
-
+    await client.query(`SET search_path TO ${schema}`);
     client.release();
     return true;
   } catch (err) {
@@ -53,12 +43,11 @@ const testConnection = async () => {
   }
 };
 
-// Função para executar queries com tratamento de erro
+// Executa queries simples
 const query = async (text, params) => {
   const client = await pool.connect();
   try {
-    // Definir o search_path antes de executar a query
-    await client.query('SET search_path TO peer, public');
+    await client.query(`SET search_path TO ${schema}`);
     const result = await client.query(text, params);
     return result;
   } catch (error) {
@@ -69,12 +58,12 @@ const query = async (text, params) => {
   }
 };
 
-// Função para transações
+// Executa transações
 const transaction = async (callback) => {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    await client.query('SET search_path TO peer, public');
+    await client.query(`SET search_path TO ${schema}`);
 
     const result = await callback(client);
 
@@ -93,5 +82,5 @@ module.exports = {
   pool,
   query,
   transaction,
-  testConnection
+  testConnection,
 };

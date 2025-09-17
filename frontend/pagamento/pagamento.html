@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pagamento - MilkMoo</title>
+    <link rel="stylesheet" href="pagamento.css">
+</head>
+
+<body>
+    <header>
+        <div class="topo">
+            <h3>🐄 MilkMoo - Finalizar Pagamento</h3>
+            <button onclick="voltarCarrinho()" class="btn-voltar">← Voltar ao Carrinho</button>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <div class="pagamento-content">
+                <div class="resumo-pedido">
+                    <h2>Resumo do Pedido</h2>
+                    <div id="itensPedido" class="itens-pedido">
+                        <!-- Itens serão inseridos via JavaScript -->
+                    </div>
+                    <div class="total-pedido">
+                        <span>Total: </span>
+                        <span id="totalPedido">R$ 0,00</span>
+                    </div>
+                </div>
+
+                <div class="formas-pagamento">
+                    <h2>Forma de Pagamento</h2>
+                    
+                    <div class="opcoes-pagamento">
+                        <div class="opcao-pagamento" onclick="selecionarPagamento('pix')">
+                            <input type="radio" name="pagamento" id="pix" value="pix">
+                            <label for="pix">
+                                <span class="icone">📱</span>
+                                <span class="texto">PIX</span>
+                                <span class="descricao">Pagamento instantâneo</span>
+                            </label>
+                        </div>
+
+                        <div class="opcao-pagamento" onclick="selecionarPagamento('dinheiro')">
+                            <input type="radio" name="pagamento" id="dinheiro" value="dinheiro">
+                            <label for="dinheiro">
+                                <span class="icone">💵</span>
+                                <span class="texto">Dinheiro</span>
+                                <span class="descricao">Pagamento na entrega</span>
+                            </label>
+                        </div>
+
+                        <div class="opcao-pagamento" onclick="selecionarPagamento('cartao')">
+                            <input type="radio" name="pagamento" id="cartao" value="cartao">
+                            <label for="cartao">
+                                <span class="icone">💳</span>
+                                <span class="texto">Cartão</span>
+                                <span class="descricao">Crédito ou Débito</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Área PIX -->
+                    <div id="areaPix" class="area-pagamento" style="display: none;">
+                        <h3>Pagamento via PIX</h3>
+                        <div class="pix-container">
+                            <div class="qr-code-container">
+                                <div id="qrCodePix" class="qr-code">
+                                    <!-- QR Code será gerado aqui -->
+                                </div>
+                                <p>Escaneie o QR Code com seu banco</p>
+                            </div>
+                            <div class="pix-info">
+                                <p><strong>Chave PIX:</strong> 44997350434</p>
+                                <p><strong>Beneficiário:</strong> MilkMoo</p>
+                                <p><strong>Valor:</strong> <span id="valorPix">R$ 0,00</span></p>
+                                <button onclick="copiarChavePix()" class="btn-copiar">Copiar Chave PIX</button>
+                            </div>
+                        </div>
+                        <button onclick="confirmarPagamentoPix()" class="btn-primary">Confirmar Pagamento PIX</button>
+                    </div>
+
+                    <!-- Área Dinheiro -->
+                    <div id="areaDinheiro" class="area-pagamento" style="display: none;">
+                        <h3>Pagamento em Dinheiro</h3>
+                        <div class="dinheiro-container">
+                            <p>💵 Pagamento será realizado na entrega</p>
+                            <div class="form-group">
+                                <label for="trocoPara">Troco para:</label>
+                                <input type="number" id="trocoPara" placeholder="Ex: 50,00" step="0.01">
+                                <small>Deixe em branco se não precisar de troco</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="endereco">Endereço de entrega:</label>
+                                <textarea id="endereco" placeholder="Digite seu endereço completo" required></textarea>
+                            </div>
+                        </div>
+                        <button onclick="confirmarPagamentoDinheiro()" class="btn-primary">Confirmar Pedido</button>
+                    </div>
+
+                    <!-- Área Cartão -->
+                    <div id="areaCartao" class="area-pagamento" style="display: none;">
+                        <h3>Pagamento com Cartão</h3>
+                        <div class="cartao-container">
+                            <div class="form-group">
+                                <label for="numeroCartao">Número do Cartão:</label>
+                                <input type="text" id="numeroCartao" placeholder="0000 0000 0000 0000" maxlength="19">
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="validadeCartao">Validade:</label>
+                                    <input type="text" id="validadeCartao" placeholder="MM/AA" maxlength="5">
+                                </div>
+                                <div class="form-group">
+                                    <label for="cvvCartao">CVV:</label>
+                                    <input type="text" id="cvvCartao" placeholder="000" maxlength="3">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="nomeCartao">Nome no Cartão:</label>
+                                <input type="text" id="nomeCartao" placeholder="Nome como está no cartão">
+                            </div>
+                            <div class="form-group">
+                                <label for="tipoCartao">Tipo:</label>
+                                <select id="tipoCartao">
+                                    <option value="credito">Crédito</option>
+                                    <option value="debito">Débito</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button onclick="confirmarPagamentoCartao()" class="btn-primary">Confirmar Pagamento</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <script src="pagamento.js"></script>
+</body>
+
+</html>
+

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Milk Moo - Sistema de Gestão</title>
+    <link rel="stylesheet" href="/menu/menu.css">
+</head>
+
+<body>
+    <header>
+        <h1>Milk Moo - Sistema de Gestão</h1>
+        <nav>
+            <a href="/frontend/login/login.html" class="btn-login">Login</a>
+        </nav>
+    </header>
+
+    <main>
+        <div class="container">
+            <section class="menu-section">
+                <h2>Menu Principal</h2>
+                <div class="menu-grid">
+                    <div class="menu-card">
+                        <h3>Produtos</h3>
+                        <p>Gerenciar catálogo de produtos</p>
+                        <a href="/frontend/produto/produto.html" class="btn-primary">Acessar</a>
+                    </div>
+
+                    <div class="menu-card">
+                        <h3>Pessoas</h3>
+                        <p>Gerenciar funcionários e clientes</p>
+                        <a href="/frontend/pessoa/pessoa.html" class="btn-primary">Acessar</a>
+                    </div>
+
+                    <div class="menu-card">
+                        <h3>Franquias</h3>
+                        <p>Gerenciar franquias da rede</p>
+                        <a href="/frontend/franquia/franquia.html" class="btn-primary">Acessar</a>
+                    </div>
+
+                    <div class="menu-card">
+                        <h3>Vendas</h3>
+                        <p>Realizar vendas e consultar histórico</p>
+                        <a href="/frontend/venda/venda.html" class="btn-primary">Acessar</a>
+                    </div>
+
+                    <div class="menu-card">
+                        <h3>Pagamentos</h3>
+                        <p>Gerenciar pagamentos e transações</p>
+                        <a href="/frontend/pagamento/pagamento.html" class="btn-primary">Acessar</a>
+                    </div>
+
+                    <div class="menu-card">
+                        <h3>Financeiro</h3>
+                        <p>Relatórios e controle financeiro</p>
+                        <a href="/frontend/financeiro/index.html" class="btn-primary">Acessar</a>
+                    </div>
+
+                    <div class="menu-card">
+                        <h3>Avaliações</h3>
+                        <p>Sistema de avaliações</p>
+                        <a href="/frontend/avaliacao/avaliacao.html" class="btn-primary">Acessar</a>
+                    </div>
+
+                    <div class="menu-card">
+                        <h3>Relatórios</h3>
+                        <p>Relatórios gerenciais</p>
+                        <a href="/frontend/relatorios/index.html" class="btn-primary">Acessar</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Seção de Produtos em Destaque -->
+            <section class="produtos-section">
+                <h2>Produtos em Destaque</h2>
+                <div id="produtosDestaque" class="produtos-grid">
+                    <!-- Produtos serão carregados aqui -->
+                </div>
+            </section>
+
+            <!-- Seção de Vendas Rápidas -->
+            <section class="vendas-section">
+                <h2>Venda Rápida</h2>
+                <div id="carrinhoRapido" class="carrinho-rapido">
+                    <div id="itensCarrinho">
+                        <!-- Itens do carrinho aparecerão aqui -->
+                    </div>
+                    <div id="totalCarrinho" class="total-carrinho">
+                        Total: R$ 0,00
+                    </div>
+                    <button id="finalizarVendaRapida" class="btn-primary">Finalizar Venda</button>
+                    <button id="limparCarrinhoRapido" class="btn-cancel">Limpar</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Milk Moo - Sistema de Gestão</p>
+    </footer>
+
+    <div id="messageContainer" class="message-container"></div>
+
+    <script src="/menu/menu.js" defer></script>
+
+</body>
+
+</html>
+

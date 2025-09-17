@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRUD - Produtos MilkMoo</title>
+    <link rel="stylesheet" href="/produto/produto.css">
+    <script src="../auth-check.js"></script>
+</head>
+
+<body>
+    <header>
+        <h1>🥤 CRUD Produtos MilkMoo</h1>
+        <a href="/menu.html" class="btn-voltar">← Voltar ao Menu</a>
+    </header>
+
+    <main>
+        <section class="form-section">
+            <h2>Cadastro de Produtos</h2>
+
+            <form id="produtoForm">
+                <div class="search-container">
+                    <label for="searchId">Buscar por ID:</label>
+                    <div class="search-input-group">
+                        <input type="number" id="searchId" placeholder="Digite o ID para buscar">
+                        <button type="button" id="btnBuscar">🔍 Buscar</button>
+
+                        <button type="button" id="btnIncluir" class="btn-primary">Incluir</button>
+                        <button type="button" id="btnAlterar" class="btn-secondary"
+                            style="display: none;">Alterar</button>
+                        <button type="button" id="btnExcluir" class="btn-danger" style="display: none;">Excluir</button>
+                        <button type="button" id="btnSalvar" class="btn-save" style="display: none;">Salvar</button>
+                        <button type="button" id="btnCancelar" class="btn-cancel">Cancelar</button>
+                    </div>
+                </div>
+
+                <fieldset id="formFields">
+                    <legend>Dados do Produto</legend>
+
+                    <div class="form-group">
+                        <label for="nome_produto">Nome do Produto:</label>
+                        <input type="text" id="nome_produto" name="nome_produto" required 
+                               placeholder="Ex: Milkshake de Chocolate">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="descricao_produto">Descrição:</label>
+                        <textarea id="descricao_produto" name="descricao_produto" rows="3"
+                                  placeholder="Descreva o produto..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="preco_produto">Preço (R$):</label>
+                        <input type="number" id="preco_produto" name="preco_produto" step="0.01" min="0" required
+                               placeholder="0.00">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="categoria_produto">Categoria:</label>
+                        <select id="categoria_produto" name="categoria_produto" required>
+                            <option value="">Selecione uma categoria</option>
+                            <option value="Milkshake Tradicional">Milkshake Tradicional</option>
+                            <option value="Milkshake Premium">Milkshake Premium</option>
+                            <option value="Milkshake Sazonal">Milkshake Sazonal</option>
+                            <option value="Acompanhamentos">Acompanhamentos</option>
+                            <option value="Bebidas">Bebidas</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="disponivel_produto">Disponível:</label>
+                        <select id="disponivel_produto" name="disponivel_produto">
+                            <option value="true">Sim</option>
+                            <option value="false">Não</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="imagem_produto">Imagem do Produto:</label>
+                        <input type="file" id="imagem_produto" name="imagem_produto" accept="image/*">
+                        <div id="preview_imagem" class="image-preview">
+                            <!-- Preview da imagem aparecerá aqui -->
+                        </div>
+                    </div>
+                </fieldset>
+            </form>
+        </section>
+
+        <section class="table-section">
+            <h2>Lista de Produtos</h2>
+            <div class="table-container">
+                <table id="produtoTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Imagem</th>
+                            <th>Nome</th>
+                            <th>Categoria</th>
+                            <th>Preço</th>
+                            <th>Disponível</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Dados serão carregados via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 - MilkMoo - O melhor milkshake do muuundo! 🐄</p>
+    </footer>
+
+    <script src="/produto/produto.js"></script>
+</body>
+
+</html>
+
